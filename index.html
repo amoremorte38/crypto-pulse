@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crypto Pulse — Радар трейдера: новости, сентимент и макро-триггеры</title>
-  <meta name="description" content="Бесплатный дашборд криптотрейдера: индекс страха и жадности, живые цены BTC, ETH, SOL, ZEC, лента новостей с переводом на русский и календарь волатильности." />
+  <title>Crypto Pulse — Живой радар крипто- и макро-новостей</title>
+  <meta name="description" content="Дашборд трейдера на живых данных: котировки BTC, ETH, SOL, ZEC, XRP, XMR, индекс страха и жадности, реальные RSS-ленты крипто и макро/AI (NVDA, Fed, ETF) и светофор риска." />
   <style>
     :root {
       --bg: #0b0e14;
@@ -29,16 +29,15 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 48px;
+      padding-bottom: 56px;
     }
 
     .container {
-      max-width: 1220px;
+      max-width: 1260px;
       margin: 0 auto;
       padding: 20px 16px;
     }
 
-    /* Header */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -47,7 +46,7 @@
       gap: 12px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .brand {
       display: flex;
@@ -69,28 +68,29 @@
     .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
     .brand span { font-size: 0.8rem; color: var(--muted); }
 
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 7px 13px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: 0.15s;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    .btn:hover { border-color: var(--accent); background: #1f283a; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: #1f283a; }
+    .btn:disabled { opacity: 0.55; cursor: default; }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
 
     /* Live Ticker Strip */
     .ticker-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 10px;
       margin-bottom: 18px;
     }
@@ -102,20 +102,141 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .ticker-sym { font-weight: 700; font-size: 0.9rem; }
     .ticker-name { font-size: 0.72rem; color: var(--muted); }
-    .ticker-price { font-weight: 700; font-size: 0.95rem; text-align: right; }
+    .ticker-price { font-weight: 700; font-size: 0.94rem; text-align: right; }
     .ticker-chg { font-size: 0.75rem; font-weight: 600; text-align: right; }
     .up { color: var(--green); }
     .down { color: var(--red); }
 
+    /* Risk Traffic Light Banner */
+    .risk-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--yellow);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .risk-banner.risk-green {
+      border-left-color: var(--green);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.08);
+    }
+    .risk-banner.risk-red {
+      border-left-color: var(--red);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.09);
+    }
+    .risk-banner.risk-yellow {
+      border-left-color: var(--yellow);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.09);
+    }
+    .risk-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .risk-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .traffic-lights {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 7px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .lamp {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      opacity: 0.2;
+      transition: opacity 0.25s ease, box-shadow 0.25s ease;
+    }
+    .lamp.red { background: var(--red); }
+    .lamp.yellow { background: var(--yellow); }
+    .lamp.green { background: var(--green); }
+    .lamp.active { opacity: 1; }
+    .lamp.red.active { box-shadow: 0 0 10px var(--red); }
+    .lamp.yellow.active { box-shadow: 0 0 10px var(--yellow); }
+    .lamp.green.active { box-shadow: 0 0 10px var(--green); }
+
+    .risk-kicker {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .risk-headline {
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .risk-summary {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .risk-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .risk-reasons {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .reason-item {
+      font-size: 0.8rem;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .reason-item.trig-short {
+      background: var(--green-bg);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+    }
+    .reason-item.trig-long {
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+    .reason-item.trig-caution {
+      background: var(--yellow-bg);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
     /* Top Status Grid */
     .status-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .card {
       background: var(--surface);
@@ -124,85 +245,86 @@
       padding: 16px;
     }
     .card-label {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
       margin-bottom: 6px;
     }
-    .fng-row { display: flex; align-items: baseline; gap: 10px; }
-    .fng-val { font-size: 2rem; font-weight: 800; }
+    .fng-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .fng-val { font-size: 1.9rem; font-weight: 800; }
     .fng-badge {
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
     }
     .card-hint { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
 
-    /* Main Layout */
+    /* Main Grid: 2 live feed columns + sidebar */
     .main-grid {
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 1fr 330px;
       gap: 18px;
       align-items: start;
     }
-    @media (max-width: 920px) {
+    @media (max-width: 980px) {
       .main-grid { grid-template-columns: 1fr; }
     }
 
-    /* Controls & Tabs */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .mode-switch {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 3px;
-    }
-    .mode-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .mode-btn.active { background: var(--accent); color: #fff; }
-
-    .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
     .filter-chip {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
     }
     .filter-chip.active {
       border-color: var(--accent);
       color: #fff;
-      background: rgba(59, 130, 246, 0.18);
+      background: rgba(59, 130, 246, 0.2);
     }
 
-    /* News Feed */
-    .news-list { display: flex; flex-direction: column; gap: 12px; }
+    .feeds-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .feeds-split.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .column-title { font-size: 0.92rem; font-weight: 700; }
+    .column-count { font-size: 0.76rem; color: var(--muted); }
+
+    .news-list { display: flex; flex-direction: column; gap: 11px; }
     .news-item {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 15px;
-      transition: 0.15s;
+      padding: 14px;
+      transition: border-color 0.15s;
     }
     .news-item:hover { border-color: #364563; }
     .news-meta {
@@ -211,29 +333,29 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
-      font-size: 0.78rem;
+      margin-bottom: 7px;
+      font-size: 0.76rem;
       color: var(--muted);
     }
     .sentiment {
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 6px;
       font-weight: 700;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
     }
     .sent-bull { background: var(--green-bg); color: var(--green); }
     .sent-bear { background: var(--red-bg); color: var(--red); }
     .sent-vol  { background: var(--yellow-bg); color: var(--yellow); }
 
     .news-title {
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 600;
       margin-bottom: 6px;
       color: var(--text);
     }
     .news-title a { color: inherit; text-decoration: none; }
-    .news-title a:hover { color: var(--accent); }
-    .news-desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 10px; }
+    .news-title a:hover { color: var(--accent); text-decoration: underline; }
+    .news-desc { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
     .news-footer {
       display: flex;
       justify-content: space-between;
@@ -252,16 +374,17 @@
       background: transparent;
       border: 1px solid var(--border);
       color: var(--accent);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       padding: 3px 9px;
       border-radius: 6px;
       cursor: pointer;
     }
-    .translate-btn:hover { background: rgba(59, 130, 246, 0.12); }
+    .translate-btn:hover:not(:disabled) { background: rgba(59, 130, 246, 0.14); }
+    .translate-btn:disabled { opacity: 0.65; cursor: default; }
 
     /* Sidebar */
     .sidebar { display: flex; flex-direction: column; gap: 16px; }
-    .side-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .side-title { font-size: 0.94rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; }
     .progress-bar {
       height: 6px;
       background: var(--surface-2);
@@ -274,7 +397,7 @@
       display: flex;
       align-items: flex-start;
       gap: 9px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       margin-bottom: 9px;
       cursor: pointer;
       color: var(--text);
@@ -285,21 +408,22 @@
     .macro-row {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
       padding: 8px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.83rem;
+      font-size: 0.82rem;
     }
     .macro-row:last-child { border-bottom: none; }
-    .macro-time { color: var(--yellow); font-weight: 600; }
+    .macro-time { color: var(--yellow); font-weight: 600; white-space: nowrap; }
 
     .status-msg {
-      padding: 24px;
+      padding: 20px 14px;
       text-align: center;
       color: var(--muted);
       background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: 12px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
   </style>
 </head>
@@ -309,76 +433,110 @@
       <div class="brand">
         <div class="pulse-dot"></div>
         <div>
-          <h1>Crypto Pulse</h1>
-          <span>Радар новостей, сентимента и макро-рисков перед сделкой</span>
+          <h1>Crypto Pulse Live</h1>
+          <span>Только реальные RSS/API ленты: крипто, макро, AI &amp; BigTech (NVDA, Fed, ETF)</span>
         </div>
       </div>
       <div class="header-actions">
-        <button class="btn" onclick="refreshAll()">↻ Обновить данные</button>
+        <button class="btn btn-primary" id="translateAllBtn" onclick="translateVisibleNews()">🌐 Перевести видимые</button>
+        <button class="btn" onclick="refreshAll()">↻ Обновить ленты</button>
       </div>
     </header>
 
-    <!-- Живые котировки -->
+    <!-- Живые котировки CoinGecko -->
     <div class="ticker-bar" id="tickerBar">
       <div class="ticker-card"><div><div class="ticker-sym">BTC</div><div class="ticker-name">Bitcoin</div></div><div><div class="ticker-price" id="p-bitcoin">...</div><div class="ticker-chg" id="c-bitcoin">—</div></div></div>
       <div class="ticker-card"><div><div class="ticker-sym">ETH</div><div class="ticker-name">Ethereum</div></div><div><div class="ticker-price" id="p-ethereum">...</div><div class="ticker-chg" id="c-ethereum">—</div></div></div>
       <div class="ticker-card"><div><div class="ticker-sym">SOL</div><div class="ticker-name">Solana</div></div><div><div class="ticker-price" id="p-solana">...</div><div class="ticker-chg" id="c-solana">—</div></div></div>
       <div class="ticker-card"><div><div class="ticker-sym">ZEC</div><div class="ticker-name">Zcash</div></div><div><div class="ticker-price" id="p-zcash">...</div><div class="ticker-chg" id="c-zcash">—</div></div></div>
+      <div class="ticker-card"><div><div class="ticker-sym">XRP</div><div class="ticker-name">Ripple</div></div><div><div class="ticker-price" id="p-ripple">...</div><div class="ticker-chg" id="c-ripple">—</div></div></div>
+      <div class="ticker-card"><div><div class="ticker-sym">XMR</div><div class="ticker-name">Monero</div></div><div><div class="ticker-price" id="p-monero">...</div><div class="ticker-chg" id="c-monero">—</div></div></div>
     </div>
+
+    <!-- Крупный светофор риска на основе живых метрик, заголовков и EET -->
+    <section class="risk-banner risk-yellow" id="riskBanner" aria-live="polite">
+      <div class="risk-top">
+        <div class="risk-main">
+          <div class="traffic-lights" aria-hidden="true">
+            <span class="lamp red" id="lampRed"></span>
+            <span class="lamp yellow active" id="lampYellow"></span>
+            <span class="lamp green" id="lampGreen"></span>
+          </div>
+          <div>
+            <div class="risk-kicker">Светофор риска • Живые заголовки, котировки, F&amp;G и EET</div>
+            <div class="risk-headline" id="riskHeadline">Анализируем живые потоки рынка...</div>
+            <div class="risk-summary" id="riskSummary">Собираем данные из RSS-лент, CoinGecko, Alternative.me и текущего окна EET.</div>
+          </div>
+        </div>
+        <span class="risk-pill" id="riskSessionBadge">EET: --:--</span>
+      </div>
+      <div class="risk-reasons" id="riskReasons">
+        <div class="reason-item">Ожидание свежих данных...</div>
+      </div>
+    </section>
 
     <!-- Верхняя панель статуса -->
     <div class="status-grid">
       <div class="card">
-        <div class="card-label">Индекс страха и жадности (Fear & Greed)</div>
+        <div class="card-label">Индекс страха и жадности (alternative.me)</div>
         <div class="fng-row">
           <div class="fng-val" id="fngVal">—</div>
           <div class="fng-badge" id="fngLabel">Загрузка...</div>
         </div>
-        <div class="card-hint" id="fngHint">Проверяем настроение толпы перед входом в позицию...</div>
+        <div class="card-hint" id="fngHint">Показывает текущее настроение крипто-рынка.</div>
       </div>
 
       <div class="card">
-        <div class="card-label">Корреляция с США и AI-сектором (NVDA / NASDAQ)</div>
+        <div class="card-label">Макро &amp; AI / BigTech радар</div>
         <div class="fng-row">
-          <div class="fng-val" style="font-size:1.35rem; color: var(--yellow);">Высокая связка</div>
+          <div class="fng-val" style="font-size:1.3rem; color: var(--accent);" id="macroFeedStatus">CNBC / Yahoo / RSS</div>
         </div>
-        <div class="card-hint">Отчеты Nvidia, выступления ФРС и открытие биржи США (16:30 МСК / 15:30 EET) часто вызывают резкие сквизы BTC.</div>
+        <div class="card-hint">Отслеживаем живые заголовки по Nvidia, AI, NASDAQ, S&amp;P 500, ФРС и инфляции.</div>
       </div>
 
       <div class="card">
-        <div class="card-label">Статус ленты новостей</div>
+        <div class="card-label">Крипто-лента (RSS → JSON)</div>
         <div class="fng-row">
-          <div class="fng-val" style="font-size:1.35rem;" id="feedStatus">Live RSS + API</div>
+          <div class="fng-val" style="font-size:1.3rem;" id="cryptoFeedStatus">Подключение...</div>
         </div>
-        <div class="card-hint" id="feedSub">Автоматическая разметка Long / Short и перевод заголовков в 1 клик.</div>
+        <div class="card-hint" id="lastUpdated">Обновление: —</div>
       </div>
     </div>
 
-    <!-- Основной блок -->
     <div class="main-grid">
       <div>
         <div class="toolbar">
-          <div class="mode-switch">
-            <button class="mode-btn active" id="btnLive" onclick="switchMode('live')">📡 Live Новости (Мир)</button>
-            <button class="mode-btn" id="btnGuide" onclick="switchMode('guide')">🧠 Памятка сценариев (RU)</button>
+          <div class="filters" id="filterBar">
+            <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">Все</button>
+            <button class="filter-chip" data-filter="crypto" onclick="setFilter('crypto', this)">Крипто-лента</button>
+            <button class="filter-chip" data-filter="macro" onclick="setFilter('macro', this)">Макро &amp; AI / NVDA</button>
+            <button class="filter-chip" data-filter="alts" onclick="setFilter('alts', this)">Альткоины (SOL, ZEC, ETH)</button>
           </div>
-          <span style="font-size:0.78rem; color:var(--muted);" id="lastUpdated">Обновлено: только что</span>
         </div>
 
-        <div class="filters" id="filterBar">
-          <button class="filter-chip active" onclick="setFilter('all', this)">Все</button>
-          <button class="filter-chip" onclick="setFilter('btc', this)">BTC / Макро</button>
-          <button class="filter-chip" onclick="setFilter('ai', this)">AI & NVDA</button>
-          <button class="filter-chip" onclick="setFilter('alts', this)">Альткоины (SOL, ZEC, ETH)</button>
-          <button class="filter-chip" onclick="setFilter('reg', this)">ETF / Регуляции</button>
-        </div>
+        <div class="feeds-split" id="feedsSplit">
+          <section>
+            <div class="column-header">
+              <span class="column-title">🪙 Крипто-лента (реальные RSS)</span>
+              <span class="column-count" id="cryptoCount">0</span>
+            </div>
+            <div class="news-list" id="cryptoFeedContainer">
+              <div class="status-msg">Загружаем живые крипто-новости...</div>
+            </div>
+          </section>
 
-        <div class="news-list" id="newsContainer">
-          <div class="status-msg">Загружаем свежие крипто-новости...</div>
+          <section>
+            <div class="column-header">
+              <span class="column-title">📈 Макро &amp; AI / BigTech (NVDA, Fed, рынки)</span>
+              <span class="column-count" id="macroCount">0</span>
+            </div>
+            <div class="news-list" id="macroFeedContainer">
+              <div class="status-msg">Загружаем живые новости рынков, AI и макроэкономики...</div>
+            </div>
+          </section>
         </div>
       </div>
 
-      <!-- Сайдбар -->
       <aside class="sidebar">
         <div class="card">
           <div class="side-title">
@@ -386,108 +544,203 @@
             <span id="checkPct" style="color:var(--green);">0%</span>
           </div>
           <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-          <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span>Проверила индекс страха (не шорчу на экстремальном страхе)</span></label>
-          <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span>Посмотрела новости по монете (нет ли внезапного пампа/листинга)</span></label>
-          <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span>До открытия США / выхода данных CPI больше 30 минут</span></label>
-          <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span>Поставила стоп-лосс до входа в позицию</span></label>
+          <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span>Проверила индекс страха и жадности</span></label>
+          <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span>Проверила живые заголовки по монете, AI/NVDA и регуляциям</span></label>
+          <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span>Учла время EET (15:00 премаркет / 16:30 открытие США)</span></label>
+          <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span>Задала стоп-лосс и размер позиции до входа</span></label>
         </div>
 
         <div class="card">
-          <div class="side-title"><span>Окна повышенной волатильности</span></div>
-          <div class="macro-row"><span>Премаркет США / Новости бигтехов</span><span class="macro-time">15:00 EET</span></div>
+          <div class="side-title"><span>Ориентиры сессий (EET)</span></div>
+          <div class="macro-row"><span>Премаркет США / новости BigTech</span><span class="macro-time">15:00 EET</span></div>
           <div class="macro-row"><span>Открытие биржи США (NYSE/NASDAQ)</span><span class="macro-time">16:30 EET</span></div>
-          <div class="macro-row"><span>Публикация CPI / PPI / Ставка ФРС</span><span class="macro-time">15:30 / 21:00</span></div>
-          <div class="macro-row"><span>Закрытие дневной свечи крипто</span><span class="macro-time">02:00 EET</span></div>
+          <div class="macro-row"><span>Закрытие основной сессии США</span><span class="macro-time">23:00 EET</span></div>
+          <div class="macro-row"><span>Закрытие дневной свечи (UTC)</span><span class="macro-time">02:00 EET</span></div>
         </div>
       </aside>
     </div>
   </div>
 
   <script>
-    let currentMode = 'live';
-    let currentFilter = 'all';
-    let liveNewsCache = [];
+    const COINS = ['bitcoin', 'ethereum', 'solana', 'zcash', 'ripple', 'monero'];
+    const COIN_SYMBOLS = {
+      bitcoin: 'BTC',
+      ethereum: 'ETH',
+      solana: 'SOL',
+      zcash: 'ZEC',
+      ripple: 'XRP',
+      monero: 'XMR'
+    };
 
-    const scenarioGuides = [
-      {
-        title: "Допрос главы Nvidia / Отчеты AI-гигантов тянут рынок",
-        desc: "Когда NVDA падает на новостях об экспортных ограничениях или слушаниях в Конгрессе, алгоритмы автоматически распродают NASDAQ и Bitcoin как рисковый актив.",
-        tag: "ai",
-        sentiment: "bear",
-        sentText: "🔴 Осторожно с лонгами",
-        source: "Сценарий корреляции"
-      },
-      {
-        title: "Внезапный рост отдельных монет (ZEC, XMR, SOL) против рынка",
-        desc: "Если биткоин стоит или падает, а конкретный альткоин резко растет — проверь новости по его сети (халвинг, обновление, делистинг/листинг). Шортить сильную монету против её новости опасно.",
-        tag: "alts",
-        sentiment: "vol",
-        sentText: "🟡 Не шортить без стопа",
-        source: "Правило альткоинов"
-      },
-      {
-        title: "Притоки в спотовые Bitcoin и Ethereum ETF",
-        desc: "Крупные чистые притоки в фонды BlackRock и Fidelity после закрытия сессии в США часто дают импульс вверх на азиатской или европейской сессии.",
-        tag: "reg",
-        sentiment: "bull",
-        sentText: "🟢 Бычий фактор (Long)",
-        source: "Институциональный поток"
-      },
-      {
-        title: "Экстремальный страх (ниже 25) после резкого пролива",
-        desc: "Когда все паникуют и массово открывают шорты на дне, маркетмейкер часто делает резкий отскок вверх для сбора ликвидаций.",
-        tag: "btc",
-        sentiment: "vol",
-        sentText: "🟡 Риск шорт-сквиза",
-        source: "Психология толпы"
-      }
+    const CRYPTO_RSS_SOURCES = [
+      { name: 'CoinDesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/' },
+      { name: 'Cointelegraph', url: 'https://cointelegraph.com/rss' },
+      { name: 'Bitcoin Magazine', url: 'https://bitcoinmagazine.com/.rss/full/' }
     ];
 
+    const MACRO_AI_RSS_SOURCES = [
+      { name: 'CNBC Markets', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069' },
+      { name: 'CNBC Tech / AI', url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19854973' },
+      { name: 'Yahoo Finance', url: 'https://finance.yahoo.com/news/rssindex' }
+    ];
+
+    const HIGH_IMPACT_KEYWORDS = [
+      'nvidia', 'nvda', 'subpoena', 'hearing', 'investigation', 'probe', 'lawsuit',
+      'sec', 'etf', 'cpi', 'inflation', 'fed', 'fomc', 'rate', 'powell',
+      'hack', 'exploit', 'inflow', 'outflow', 'tariff', 'nasdaq', 's&p 500', 'ai'
+    ];
+
+    let currentFilter = 'all';
+    let cryptoItems = [];
+    let macroItems = [];
+
+    const marketState = {
+      fngValue: null,
+      changes24h: {}
+    };
+
     function detectSentiment(text) {
-      const t = text.toLowerCase();
-      const bullWords = ['surge', 'rally', 'soar', 'approve', 'inflow', 'etf', 'adoption', 'gain', 'bull', 'record', 'high', 'launch', 'partnership', 'upgrade', 'buy'];
-      const bearWords = ['drop', 'crash', 'fall', 'plunge', 'hack', 'sec', 'lawsuit', 'ban', 'outflow', 'bear', 'liquidat', 'probe', 'investigation', 'tariff', 'fear', 'down'];
+      const t = (text || '').toLowerCase();
+      const bullWords = ['surge', 'soar', 'rally', 'approve', 'approved', 'inflow', 'etf', 'gain', 'gains', 'record', 'high', 'launch', 'upgrade', 'cut rates', 'bull', 'beat'];
+      const bearWords = ['drop', 'drops', 'crash', 'plunge', 'plunges', 'hack', 'hacked', 'exploit', 'subpoena', 'investigation', 'probe', 'lawsuit', 'ban', 'outflow', 'bear', 'liquidat', 'tariff', 'miss', 'warn'];
       let score = 0;
       bullWords.forEach(w => { if (t.includes(w)) score++; });
       bearWords.forEach(w => { if (t.includes(w)) score--; });
-      if (score > 0) return { cls: 'sent-bull', label: '🟢 Бычий (Long)' };
-      if (score < 0) return { cls: 'sent-bear', label: '🔴 Медвежий (Short)' };
+      if (score > 0) return { cls: 'sent-bull', label: '🟢 Бычий сигнал' };
+      if (score < 0) return { cls: 'sent-bear', label: '🔴 Медвежий сигнал' };
       return { cls: 'sent-vol', label: '🟡 Волатильность' };
     }
 
-    function detectCategory(text) {
-      const t = text.toLowerCase();
-      if (t.includes('nvidia') || t.includes('nvda') || t.includes('ai ') || t.includes('artificial intelligence') || t.includes('nasdaq')) return 'ai';
-      if (t.includes('etf') || t.includes('sec') || t.includes('regulation') || t.includes('fed') || t.includes('fomc')) return 'reg';
-      if (t.includes('solana') || t.includes('sol ') || t.includes('zcash') || t.includes('zec') || t.includes('eth') || t.includes('altcoin') || t.includes('xrp')) return 'alts';
-      return 'btc';
+    function isAltcoinNews(text) {
+      const t = (text || '').toLowerCase();
+      return (
+        t.includes('solana') || /\bsol\b/.test(t) ||
+        t.includes('zcash') || /\bzec\b/.test(t) ||
+        t.includes('ethereum') || /\beth\b/.test(t) ||
+        t.includes('xrp') || t.includes('ripple') ||
+        t.includes('monero') || /\bxmr\b/.test(t) ||
+        t.includes('altcoin')
+      );
+    }
+
+    function findMatchedImpactKeywords(text) {
+      const t = (text || '').toLowerCase();
+      return HIGH_IMPACT_KEYWORDS.filter(kw => {
+        if (kw === 'ai') return /\bai\b/.test(t) || t.includes('artificial intelligence');
+        if (kw === 'sec') return /\bsec\b/.test(t);
+        if (kw === 'fed') return /\bfed\b/.test(t) || t.includes('federal reserve');
+        return t.includes(kw);
+      });
+    }
+
+    function stripHtml(htmlStr) {
+      const div = document.createElement('div');
+      div.innerHTML = htmlStr || '';
+      return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    async function fetchRssGroup(sources, bucketType) {
+      const results = [];
+      const seenLinks = new Set();
+
+      await Promise.all(sources.map(async (src) => {
+        try {
+          const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(src.url)}`;
+          const res = await fetch(endpoint);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.status !== 'ok' || !Array.isArray(data.items)) return;
+
+          data.items.slice(0, 12).forEach(item => {
+            const link = (item.link || '').trim();
+            const title = stripHtml(item.title);
+            if (!title || !link || seenLinks.has(link)) return;
+            seenLinks.add(link);
+
+            const cleanDesc = stripHtml(item.description).slice(0, 210);
+            const combined = `${title} ${cleanDesc}`;
+            const sent = detectSentiment(combined);
+            const altMatch = isAltcoinNews(combined);
+            const impactHits = findMatchedImpactKeywords(combined);
+            const parsedDate = item.pubDate ? new Date(item.pubDate) : new Date();
+            const validTime = Number.isNaN(parsedDate.getTime()) ? Date.now() : parsedDate.getTime();
+
+            results.push({
+              id: `${bucketType}-${btoa(unescape(encodeURIComponent(link))).slice(0, 14)}`,
+              bucket: bucketType,
+              isAlt: altMatch,
+              title,
+              desc: cleanDesc || 'Источник не прислал краткое описание — откройте оригинал по ссылке.',
+              link,
+              source: src.name,
+              timestamp: validTime,
+              timeFormatted: new Date(validTime).toLocaleString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+              }),
+              sentCls: sent.cls,
+              sentLabel: sent.label,
+              impactHits,
+              translatedTitle: null,
+              translatedDesc: null
+            });
+          });
+        } catch (err) {
+          console.warn('RSS source failed:', src.name, err);
+        }
+      }));
+
+      results.sort((a, b) => b.timestamp - a.timestamp);
+      return results.slice(0, 16);
     }
 
     async function fetchPrices() {
       try {
-        const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,zcash&vs_currencies=usd&include_24hr_change=true');
+        const ids = COINS.join(',');
+        const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
+        if (!res.ok) throw new Error('CoinGecko HTTP ' + res.status);
         const data = await res.json();
-        ['bitcoin', 'ethereum', 'solana', 'zcash'].forEach(coin => {
-          if (data[coin]) {
-            const price = data[coin].usd;
-            const chg = data[coin].usd_24h_change;
-            document.getElementById('p-' + coin).textContent = '$' + price.toLocaleString('en-US', { maximumFractionDigits: price < 100 ? 2 : 0 });
-            const chgEl = document.getElementById('c-' + coin);
-            chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
-            chgEl.className = 'ticker-chg ' + (chg >= 0 ? 'up' : 'down');
+
+        COINS.forEach(coin => {
+          const entry = data[coin];
+          if (!entry || typeof entry.usd !== 'number') return;
+          const price = entry.usd;
+          const chg = typeof entry.usd_24h_change === 'number' ? entry.usd_24h_change : null;
+          marketState.changes24h[coin] = chg;
+
+          const pEl = document.getElementById('p-' + coin);
+          const cEl = document.getElementById('c-' + coin);
+          if (pEl) {
+            pEl.textContent = '$' + price.toLocaleString('en-US', {
+              minimumFractionDigits: price < 10 ? 2 : 0,
+              maximumFractionDigits: price < 1 ? 4 : price < 100 ? 2 : 0
+            });
+          }
+          if (cEl && chg !== null) {
+            cEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+            cEl.className = 'ticker-chg ' + (chg >= 0 ? 'up' : 'down');
           }
         });
-      } catch (e) {
-        console.warn('Price fetch error:', e);
+      } catch (err) {
+        console.warn('CoinGecko fetch error:', err);
+      } finally {
+        evaluateRiskTrafficLight();
       }
     }
 
     async function fetchFearAndGreed() {
       try {
         const res = await fetch('https://api.alternative.me/fng/');
+        if (!res.ok) throw new Error('FNG HTTP ' + res.status);
         const data = await res.json();
-        const item = data.data[0];
+        const item = data && data.data && data.data[0];
+        if (!item) return;
+
         const val = parseInt(item.value, 10);
+        marketState.fngValue = Number.isNaN(val) ? null : val;
+
         const valEl = document.getElementById('fngVal');
         const badgeEl = document.getElementById('fngLabel');
         const hintEl = document.getElementById('fngHint');
@@ -498,166 +751,384 @@
           badgeEl.style.background = 'var(--red-bg)';
           badgeEl.style.color = 'var(--red)';
           badgeEl.textContent = 'Экстремальный страх';
-          hintEl.textContent = 'Толпа в панике. Открывать новые шорты опасно — высок риск резкого отскока вверх.';
+          hintEl.textContent = 'Высокая паника на рынке: шорты внизу часто встречают резкие отскоки.';
         } else if (val <= 45) {
           valEl.style.color = 'var(--yellow)';
           badgeEl.style.background = 'var(--yellow-bg)';
           badgeEl.style.color = 'var(--yellow)';
           badgeEl.textContent = 'Страх';
-          hintEl.textContent = 'Рынок нервничает, следи за новостями США и объемами.';
+          hintEl.textContent = 'Осторожный настрой участников рынка.';
         } else if (val <= 70) {
           valEl.style.color = 'var(--green)';
           badgeEl.style.background = 'var(--green-bg)';
           badgeEl.style.color = 'var(--green)';
-          badgeEl.textContent = 'Жадность / Нейтрально';
-          hintEl.textContent = 'Рабочий рынок, трендовые движения отрабатывают чище.';
+          badgeEl.textContent = 'Жадность / Норма';
+          hintEl.textContent = 'Умеренный аппетит к риску без крайних перекосов.';
         } else {
           valEl.style.color = 'var(--yellow)';
           badgeEl.style.background = 'var(--yellow-bg)';
           badgeEl.style.color = 'var(--yellow)';
           badgeEl.textContent = 'Экстремальная жадность';
-          hintEl.textContent = 'Эйфория на рынке — будь аккуратна с лонгами на хаях, возможен пролив.';
+          hintEl.textContent = 'Сильный перегрев эйфории: лонги на пиках несут риск коррекции.';
         }
-      } catch (e) {
-        document.getElementById('fngLabel').textContent = 'Нет связи';
+      } catch (err) {
+        console.warn('FNG error:', err);
+        document.getElementById('fngLabel').textContent = 'Нет ответа API';
+      } finally {
+        evaluateRiskTrafficLight();
       }
     }
 
-    async function fetchLiveNews() {
-      const container = document.getElementById('newsContainer');
-      container.innerHTML = '<div class="status-msg">Подключаемся к лентам CoinDesk и Cointelegraph...</div>';
+    function getEetWindow() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Bucharest',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(now);
 
-      const feeds = [
-        'https://www.coindesk.com/arc/outboundfeeds/rss/',
-        'https://cointelegraph.com/rss'
-      ];
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+      const hour = parseInt(map.hour, 10);
+      const minute = parseInt(map.minute, 10);
+      const mins = hour * 60 + minute;
+      const isWeekend = map.weekday === 'Sat' || map.weekday === 'Sun';
 
-      let collected = [];
+      return {
+        label: `${map.weekday} ${map.hour}:${map.minute} EET`,
+        mins,
+        isWeekend
+      };
+    }
 
-      for (const feedUrl of feeds) {
-        try {
-          const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
-          const res = await fetch(apiUrl);
-          const data = await res.json();
-          if (data.status === 'ok' && Array.isArray(data.items)) {
-            const sourceName = data.feed?.title?.includes('CoinDesk') ? 'CoinDesk' : 'Cointelegraph';
-            const mapped = data.items.slice(0, 12).map(item => {
-              const cleanDesc = (item.description || '').replace(/<[^>]*>?/gm, '').slice(0, 190) + '...';
-              const fullText = item.title + ' ' + cleanDesc;
-              const sent = detectSentiment(fullText);
-              return {
-                title: item.title,
-                desc: cleanDesc,
-                link: item.link,
-                pubDate: item.pubDate,
-                source: sourceName,
-                tag: detectCategory(fullText),
-                sentCls: sent.cls,
-                sentLabel: sent.label
-              };
-            });
-            collected = collected.concat(mapped);
-          }
-        } catch (err) {
-          console.warn('Feed error:', feedUrl, err);
-        }
-      }
+    function evaluateRiskTrafficLight() {
+      const banner = document.getElementById('riskBanner');
+      const headline = document.getElementById('riskHeadline');
+      const summary = document.getElementById('riskSummary');
+      const reasonsEl = document.getElementById('riskReasons');
+      const sessionBadge = document.getElementById('riskSessionBadge');
+      const lampRed = document.getElementById('lampRed');
+      const lampYellow = document.getElementById('lampYellow');
+      const lampGreen = document.getElementById('lampGreen');
 
-      if (collected.length > 0) {
-        collected.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-        liveNewsCache = collected;
-        document.getElementById('feedStatus').textContent = `Онлайн (${collected.length})`;
-        document.getElementById('feedStatus').style.color = 'var(--green)';
+      const eet = getEetWindow();
+      sessionBadge.textContent = eet.label;
+
+      let shortWarningScore = 0;
+      let longWarningScore = 0;
+      let cautionScore = 0;
+      const triggers = [];
+
+      // 1. Окно EET (премаркет 15:00 и открытие рынка США 16:30)
+      if (eet.isWeekend) {
+        cautionScore += 1;
+        triggers.push({
+          cls: 'trig-caution',
+          text: `Время ${eet.label}: выходной фондового рынка США — пониженная ликвидность и риск ложных выносов.`
+        });
+      } else if (eet.mins >= 16 * 60 + 25 && eet.mins <= 17 * 60 + 15) {
+        cautionScore += 2;
+        triggers.push({
+          cls: 'trig-caution',
+          text: `Время ${eet.label} (окно открытия США 16:30 EET): повышенная волатильность по акциям и крипте.`
+        });
+      } else if (eet.mins >= 14 * 60 + 55 && eet.mins < 16 * 60 + 25) {
+        cautionScore += 1;
+        triggers.push({
+          cls: 'trig-caution',
+          text: `Время ${eet.label} (премаркет США около 15:00 EET): возможны резкие движения на корпоративных и макро-новостях.`
+        });
       } else {
-        document.getElementById('feedStatus').textContent = 'Резервный режим';
-        document.getElementById('feedStatus').style.color = 'var(--yellow)';
+        triggers.push({
+          cls: '',
+          text: `Время ${eet.label}: вне пикового окна 15:00/16:30 EET.`
+        });
       }
 
-      document.getElementById('lastUpdated').textContent = 'Обновлено: ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-      renderNews();
-    }
-
-    async function translateCard(idx, btn) {
-      const titleEl = document.getElementById(`ntitle-${idx}`);
-      const descEl = document.getElementById(`ndesc-${idx}`);
-      if (!titleEl || btn.dataset.done === '1') return;
-
-      btn.textContent = 'Переводим...';
-      try {
-        const textToTranslate = `${titleEl.innerText} ||| ${descEl.innerText}`;
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=${encodeURIComponent(textToTranslate)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        const translated = data[0].map(part => part[0]).join('');
-        const parts = translated.split('|||');
-        if (parts[0]) titleEl.querySelector('a').textContent = parts[0].trim();
-        if (parts[1]) descEl.textContent = parts[1].trim();
-        btn.textContent = '✓ Переведено';
-        btn.dataset.done = '1';
-      } catch (e) {
-        btn.textContent = 'Ошибка перевода';
+      // 2. Индекс страха и жадности
+      const fng = marketState.fngValue;
+      if (typeof fng === 'number') {
+        if (fng <= 25) {
+          shortWarningScore += 2;
+          triggers.push({
+            cls: 'trig-short',
+            text: `Метрика Fear & Greed = ${fng} (экстремальный страх): риск резкого отскока против шортов.`
+          });
+        } else if (fng >= 75) {
+          longWarningScore += 2;
+          triggers.push({
+            cls: 'trig-long',
+            text: `Метрика Fear & Greed = ${fng} (экстремальная жадность): риск резкого отката против лонгов.`
+          });
+        } else {
+          triggers.push({
+            cls: '',
+            text: `Метрика Fear & Greed = ${fng}: нейтральная зона.`
+          });
+        }
       }
+
+      // 3. Резкие 24ч движения монет (>= 6% или <= -6%)
+      COINS.forEach(coin => {
+        const chg = marketState.changes24h[coin];
+        if (typeof chg !== 'number') return;
+        const sym = COIN_SYMBOLS[coin];
+        if (chg >= 6) {
+          shortWarningScore += 2;
+          triggers.push({
+            cls: 'trig-short',
+            text: `Котировка ${sym} (+${chg.toFixed(1)}% за 24ч): сильный рост — шорт против импульса несет риск сквиза.`
+          });
+        } else if (chg <= -6) {
+          longWarningScore += 2;
+          triggers.push({
+            cls: 'trig-long',
+            text: `Котировка ${sym} (${chg.toFixed(1)}% за 24ч): резкое падение — вход в лонг без закрепления рискован.`
+          });
+        }
+      });
+
+      // 4. Живые заголовки с ключевыми словами высокого влияния
+      const allLiveNews = [...cryptoItems, ...macroItems];
+      const impactMatches = [];
+      allLiveNews.forEach(item => {
+        if (item.impactHits && item.impactHits.length > 0) {
+          impactMatches.push({
+            item,
+            keywords: item.impactHits.slice(0, 3).map(k => k.toUpperCase()).join(', ')
+          });
+        }
+      });
+
+      if (impactMatches.length > 0) {
+        cautionScore += 1;
+        const top = impactMatches.slice(0, 3);
+        top.forEach(m => {
+          const isBear = m.item.sentCls === 'sent-bear';
+          const isBull = m.item.sentCls === 'sent-bull';
+          if (isBear) longWarningScore += 1;
+          if (isBull) shortWarningScore += 1;
+          triggers.push({
+            cls: isBear ? 'trig-long' : isBull ? 'trig-short' : 'trig-caution',
+            text: `Заголовок [${m.item.source}, ключи: ${m.keywords}]: «${m.item.title}»`
+          });
+        });
+      }
+
+      banner.classList.remove('risk-red', 'risk-yellow', 'risk-green');
+      lampRed.classList.remove('active');
+      lampYellow.classList.remove('active');
+      lampGreen.classList.remove('active');
+
+      if (cautionScore >= 2 || (shortWarningScore >= 2 && longWarningScore >= 2)) {
+        banner.classList.add('risk-red');
+        lampRed.classList.add('active');
+        headline.style.color = 'var(--red)';
+        headline.textContent = 'ВЫСОКИЙ РИСК: ОСТОРОЖНЕЕ С ШОРТАМИ И ЛОНГАМИ';
+        summary.textContent = 'Активны триггеры волатильности из живых новостей, сессии EET или резких движений рынка.';
+      } else if (shortWarningScore > longWarningScore && shortWarningScore >= 2) {
+        banner.classList.add('risk-yellow');
+        lampYellow.classList.add('active');
+        headline.style.color = 'var(--yellow)';
+        headline.textContent = 'ОСТОРОЖНЕЕ С ШОРТАМИ (РИСК ОТСКОКА / СКВИЗА)';
+        summary.textContent = 'Сработали факторы роста/перепроданности по живым данным — проверьте триггеры ниже.';
+      } else if (longWarningScore > shortWarningScore && longWarningScore >= 2) {
+        banner.classList.add('risk-yellow');
+        lampYellow.classList.add('active');
+        headline.style.color = 'var(--yellow)';
+        headline.textContent = 'ОСТОРОЖНЕЕ С ЛОНГАМИ (РИСК ПРОСАДКИ)';
+        summary.textContent = 'Сработали медвежьи сигналы или перегрев по живым данным — проверьте триггеры ниже.';
+      } else {
+        banner.classList.add('risk-green');
+        lampGreen.classList.add('active');
+        headline.style.color = 'var(--green)';
+        headline.textContent = 'УМЕРЕННЫЙ ФОН • СВЕРЯЙТЕСЬ С КАЖДЫМ ЗАГОЛОВКОМ';
+        summary.textContent = 'Критичных вспышек по текущим метрикам и окну EET не зафиксировано, но стопы обязательны.';
+      }
+
+      reasonsEl.innerHTML = triggers
+        .map(t => `<div class="reason-item ${t.cls}">${escapeHtml(t.text)}</div>`)
+        .join('');
     }
 
-    function renderNews() {
-      const container = document.getElementById('newsContainer');
-      const items = currentMode === 'live' ? liveNewsCache : scenarioGuides;
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-      const filtered = currentFilter === 'all'
-        ? items
-        : items.filter(i => i.tag === currentFilter);
+    function findItemById(id) {
+      return cryptoItems.find(x => x.id === id) || macroItems.find(x => x.id === id) || null;
+    }
 
-      if (!filtered.length) {
-        container.innerHTML = `<div class="status-msg">По фильтру пока нет свежих записей. Выбери «Все» или переключись на «Памятка сценариев (RU)».</div>`;
+    async function translateSingleItem(id, btnEl) {
+      const item = findItemById(id);
+      if (!item) return;
+      if (item.translatedTitle && item.translatedDesc) {
+        renderFeeds();
         return;
       }
 
-      container.innerHTML = filtered.map((item, idx) => {
-        if (currentMode === 'guide') {
-          const cls = item.sentiment === 'bull' ? 'sent-bull' : item.sentiment === 'bear' ? 'sent-bear' : 'sent-vol';
-          return `
-            <article class="news-item">
-              <div class="news-meta">
-                <span>${item.source}</span>
-                <span class="sentiment ${cls}">${item.sentText}</span>
-              </div>
-              <div class="news-title">${item.title}</div>
-              <div class="news-desc">${item.desc}</div>
-              <div class="news-footer"><span class="tag">#${item.tag.toUpperCase()}</span></div>
-            </article>
-          `;
+      const origText = btnEl ? btnEl.textContent : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Переводим...';
+      }
+
+      try {
+        const payload = `${item.title} ||| ${item.desc}`;
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&q=${encodeURIComponent(payload)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Translate HTTP ' + res.status);
+        const data = await res.json();
+        const fullTranslated = Array.isArray(data[0]) ? data[0].map(seg => seg[0] || '').join('') : '';
+        const parts = fullTranslated.split('|||');
+        item.translatedTitle = (parts[0] || item.title).trim();
+        item.translatedDesc = (parts[1] || item.desc).trim();
+        renderFeeds();
+      } catch (err) {
+        console.warn('Translation error:', err);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = origText || '🌐 Перевести на RU';
         }
-
-        const timeStr = item.pubDate ? new Date(item.pubDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
-        return `
-          <article class="news-item">
-            <div class="news-meta">
-              <span>${item.source} • ${timeStr}</span>
-              <span class="sentiment ${item.sentCls}">${item.sentLabel}</span>
-            </div>
-            <div class="news-title" id="ntitle-${idx}"><a href="${item.link}" target="_blank" rel="noopener">${item.title}</a></div>
-            <div class="news-desc" id="ndesc-${idx}">${item.desc}</div>
-            <div class="news-footer">
-              <span class="tag">#${item.tag.toUpperCase()}</span>
-              <button class="translate-btn" onclick="translateCard(${idx}, this)">🌐 Перевести на RU</button>
-            </div>
-          </article>
-        `;
-      }).join('');
+      }
     }
 
-    function switchMode(mode) {
-      currentMode = mode;
-      document.getElementById('btnLive').classList.toggle('active', mode === 'live');
-      document.getElementById('btnGuide').classList.toggle('active', mode === 'guide');
-      renderNews();
+    async function translateVisibleNews() {
+      const btn = document.getElementById('translateAllBtn');
+      const visibleIds = [];
+      document.querySelectorAll('[data-item-id]').forEach(el => {
+        const id = el.getAttribute('data-item-id');
+        const item = findItemById(id);
+        if (item && (!item.translatedTitle || !item.translatedDesc)) {
+          visibleIds.push(id);
+        }
+      });
+
+      if (!visibleIds.length) return;
+      btn.disabled = true;
+      btn.textContent = `Переводим (${visibleIds.length})...`;
+
+      for (const id of visibleIds.slice(0, 12)) {
+        const cardBtn = document.querySelector(`[data-translate-id="${id}"]`);
+        await translateSingleItem(id, cardBtn);
+      }
+
+      btn.disabled = false;
+      btn.textContent = '🌐 Перевести видимые';
     }
 
-    function setFilter(tag, el) {
-      currentFilter = tag;
+    function renderNewsCard(item) {
+      const displayTitle = item.translatedTitle || item.title;
+      const displayDesc = item.translatedDesc || item.desc;
+      const isTranslated = Boolean(item.translatedTitle);
+      const keysBadge = item.impactHits.length
+        ? `<span class="tag">Ключи: ${escapeHtml(item.impactHits.slice(0, 3).join(', '))}</span>`
+        : '';
+
+      return `
+        <article class="news-item" data-item-id="${escapeHtml(item.id)}">
+          <div class="news-meta">
+            <span>${escapeHtml(item.source)} • ${escapeHtml(item.timeFormatted)}</span>
+            <span class="sentiment ${item.sentCls}">${escapeHtml(item.sentLabel)}</span>
+          </div>
+          <div class="news-title">
+            <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayTitle)}</a>
+          </div>
+          <div class="news-desc">${escapeHtml(displayDesc)}</div>
+          <div class="news-footer">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="tag">${item.bucket === 'crypto' ? 'КРИПТО' : 'МАКРО / AI'}</span>
+              ${item.isAlt ? '<span class="tag">АЛЬТЫ</span>' : ''}
+              ${keysBadge}
+            </div>
+            <button class="translate-btn" data-translate-id="${escapeHtml(item.id)}" ${isTranslated ? 'disabled' : ''} onclick="translateSingleItem('${escapeHtml(item.id)}', this)">
+              ${isTranslated ? '✓ Переведено на RU' : '🌐 Перевести на RU'}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFeeds() {
+      const cryptoContainer = document.getElementById('cryptoFeedContainer');
+      const macroContainer = document.getElementById('macroFeedContainer');
+      const feedsSplit = document.getElementById('feedsSplit');
+
+      let filteredCrypto = cryptoItems;
+      let filteredMacro = macroItems;
+
+      if (currentFilter === 'crypto') {
+        filteredMacro = [];
+      } else if (currentFilter === 'macro') {
+        filteredCrypto = [];
+      } else if (currentFilter === 'alts') {
+        filteredCrypto = cryptoItems.filter(x => x.isAlt);
+        filteredMacro = macroItems.filter(x => x.isAlt);
+      }
+
+      const showOnlyOneCol = currentFilter === 'crypto' || currentFilter === 'macro';
+      feedsSplit.classList.toggle('single-col', showOnlyOneCol);
+
+      document.getElementById('cryptoCount').textContent = `${filteredCrypto.length}`;
+      document.getElementById('macroCount').textContent = `${filteredMacro.length}`;
+
+      if (currentFilter === 'macro') {
+        cryptoContainer.parentElement.style.display = 'none';
+      } else {
+        cryptoContainer.parentElement.style.display = '';
+        cryptoContainer.innerHTML = filteredCrypto.length
+          ? filteredCrypto.map(renderNewsCard).join('')
+          : `<div class="status-msg">${cryptoItems.length ? 'По выбранному фильтру в крипто-ленте совпадений нет.' : 'Живые крипто-новости пока не загрузились — нажмите «Обновить ленты».'}</div>`;
+      }
+
+      if (currentFilter === 'crypto') {
+        macroContainer.parentElement.style.display = 'none';
+      } else {
+        macroContainer.parentElement.style.display = '';
+        macroContainer.innerHTML = filteredMacro.length
+          ? filteredMacro.map(renderNewsCard).join('')
+          : `<div class="status-msg">${macroItems.length ? 'По выбранному фильтру в макро/AI-ленте совпадений нет.' : 'Живые новости рынков и AI пока не загрузились — нажмите «Обновить ленты».'}</div>`;
+      }
+    }
+
+    function setFilter(filterKey, btnEl) {
+      currentFilter = filterKey;
       document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-      renderNews();
+      if (btnEl) btnEl.classList.add('active');
+      renderFeeds();
+    }
+
+    async function fetchAllFeeds() {
+      const cryptoStatus = document.getElementById('cryptoFeedStatus');
+      const macroStatus = document.getElementById('macroFeedStatus');
+      cryptoStatus.textContent = 'Обновление...';
+      macroStatus.textContent = 'Обновление...';
+
+      const [cList, mList] = await Promise.all([
+        fetchRssGroup(CRYPTO_RSS_SOURCES, 'crypto'),
+        fetchRssGroup(MACRO_AI_RSS_SOURCES, 'macro')
+      ]);
+
+      cryptoItems = cList;
+      macroItems = mList;
+
+      cryptoStatus.textContent = cryptoItems.length ? `Онлайн (${cryptoItems.length})` : 'Нет данных';
+      cryptoStatus.style.color = cryptoItems.length ? 'var(--green)' : 'var(--yellow)';
+
+      macroStatus.textContent = macroItems.length ? `Онлайн (${macroItems.length})` : 'Нет данных';
+      macroStatus.style.color = macroItems.length ? 'var(--accent)' : 'var(--yellow)';
+
+      document.getElementById('lastUpdated').textContent =
+        'Обновлено: ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      renderFeeds();
+      evaluateRiskTrafficLight();
     }
 
     function updateChecklist() {
@@ -666,7 +1137,7 @@
       boxes.forEach((b, i) => {
         b.parentElement.classList.toggle('done', b.checked);
         if (b.checked) checked++;
-        localStorage.setItem('cp_chk_' + i, b.checked ? '1' : '0');
+        localStorage.setItem('cp_chk_v2_' + i, b.checked ? '1' : '0');
       });
       const pct = Math.round((checked / boxes.length) * 100);
       document.getElementById('checkPct').textContent = pct + '%';
@@ -676,19 +1147,23 @@
     function restoreChecklist() {
       const boxes = document.querySelectorAll('.check-item input');
       boxes.forEach((b, i) => {
-        if (localStorage.getItem('cp_chk_' + i) === '1') b.checked = true;
+        if (localStorage.getItem('cp_chk_v2_' + i) === '1') b.checked = true;
       });
       updateChecklist();
     }
 
-    function refreshAll() {
-      fetchPrices();
-      fetchFearAndGreed();
-      fetchLiveNews();
+    async function refreshAll() {
+      evaluateRiskTrafficLight();
+      await Promise.all([
+        fetchPrices(),
+        fetchFearAndGreed(),
+        fetchAllFeeds()
+      ]);
     }
 
     restoreChecklist();
     refreshAll();
+    setInterval(evaluateRiskTrafficLight, 60000);
   </script>
 </body>
 </html>
