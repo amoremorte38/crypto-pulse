@@ -61,6 +61,22 @@
       box-shadow: 0 0 12px var(--green);
       animation: pulse 2s infinite;
     }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+    
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.3); opacity: 0.6; }
@@ -430,14 +446,14 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand">
-        <div class="pulse-dot"></div>
-        <div>
-          <h1>Crypto Pulse Live</h1>
-          <span>Только реальные RSS/API ленты: крипто, макро, AI &amp; BigTech (NVDA, Fed, ETF)</span>
-        </div>
+     <div class="brand">
+      <img src="./logo.png" alt="Crypto Pulse logo" class="brand-logo" />
+      <div>
+        <h1>Crypto Pulse</h1>
+        <span>Радар новостей, сентимента и макро-рисков перед сделкой</span>
       </div>
-      <div class="header-actions">
+    </div>
+          <div class="header-actions">
         <button class="btn btn-primary" id="translateAllBtn" onclick="translateVisibleNews()">🌐 Перевести видимые</button>
         <button class="btn" onclick="refreshAll()">↻ Обновить ленты</button>
       </div>
